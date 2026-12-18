@@ -1,0 +1,16 @@
+2026-12-18 03:10:05,403 | INFO | main | Starting scrape from https://support.optisigns.com (locale=en-us, max_articles=50)...
+2026-12-18 03:10:05,755 | INFO | httpx | HTTP Request: GET https://support.optisigns.com/api/v2/help_center/articles/search.json?query=YouTube&locale=en-us&per_page=5 "HTTP/1.1 200 OK"
+2026-12-18 03:10:06,164 | INFO | httpx | HTTP Request: GET https://support.optisigns.com/api/v2/help_center/en-us/articles.json?per_page=100 "HTTP/1.1 200 OK"
+2026-12-18 03:10:06,185 | INFO | src.scraper | Fetched 50 published articles from Zendesk API.
+2026-12-18 03:10:06,842 | INFO | src.scraper | Saved 50 clean Markdown files to data/articles
+2026-12-18 03:10:07,236 | INFO | httpx2 | HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores "HTTP/1.1 200 OK"
+2026-12-18 03:10:07,492 | INFO | httpx2 | HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores?pageToken=cjcKD4IBDAjuxa3SBhCggoXEAQokQiJvcHRpc2lnbnNzdXBwb3J0c3RvcmUtOGpieXJzdG16aHgz "HTTP/1.1 200 OK"
+2026-12-18 03:10:07,493 | INFO | src.vector_store | Found existing File Search Store 'optibot-kb-store': fileSearchStores/optibotkbstore-b3knjjkrm9sk
+2026-12-18 03:10:07,792 | INFO | httpx2 | HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores/optibotkbstore-b3knjjkrm9sk/documents "HTTP/1.1 200 OK"
+2026-12-18 03:10:08,004 | INFO | httpx2 | HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores/optibotkbstore-b3knjjkrm9sk/documents?pageToken=cj0KD4IBDAiLmZLZBhDQr-ffAgoqQig1NzY4ODUyNzc3OTIxOWFpdG9vbHNpbm9wdGktbjBmc2FidGc0OThn "HTTP/1.1 200 OK"
+2026-12-18 03:10:08,217 | INFO | httpx2 | HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores/optibotkbstore-b3knjjkrm9sk/documents?pageToken=cj0KD4IBDAjamZLZBhDowc3MAQoqQig1NTY2OTEyMTg2NDk3OXVzaW5ndGhlZmxpZ2gtcHZveTJtcnV0cG1t "HTTP/1.1 200 OK"
+2026-12-18 03:10:08,449 | INFO | httpx2 | HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores/optibotkbstore-b3knjjkrm9sk/documents?pageToken=cj0KD4IBDAiompLZBhC48PmmAwoqQig1MzIxNjkwMDM0NTg3NXdoYXRhY2Nlc3Nkb2UtbmE1Z3p0aTU5djN5 "HTTP/1.1 200 OK"
+2026-12-18 03:10:08,664 | INFO | httpx2 | HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores/optibotkbstore-b3knjjkrm9sk/documents?pageToken=cj0KD4IBDAj3mpLZBhDAnN_pAgoqQig0ODc1MTA5NjgxNDk5NWhvd3RvdXNldGhlZ28tZWJzYm9yZmdqN3Rt "HTTP/1.1 200 OK"
+2026-12-18 03:10:08,668 | INFO | src.vector_store | Found 50 tracked documents currently in store fileSearchStores/optibotkbstore-b3knjjkrm9sk.
+2026-12-18 03:10:08,669 | INFO | src.vector_store | Sync summary | store=fileSearchStores/optibotkbstore-b3knjjkrm9sk | added=0 updated=0 skipped=50 failed=0 | files_embedded=0 chunks_embedded=0
+RESULT: store=fileSearchStores/optibotkbstore-b3knjjkrm9sk | added=0 | updated=0 | skipped=50 | failed=0 | files_embedded=0 | chunks_embedded=0
