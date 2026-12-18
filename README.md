@@ -54,3 +54,5 @@ Sample query: *"How do I add a YouTube video?"*
 - **Live Interactive Demo on Render:** https://docpulse-assistant.onrender.com/ — hosts a 3-tab Streamlit UI (`app.py`) connected to the same Gemini File Search Store so reviewers can test chat live, inspect Markdown data quality & cloud documents, and trigger on-demand delta sync logs without local setup (`streamlit run app.py` or `docker compose up -d --build`).
 - **Standalone Data Quality Visualizer:** `python visualize.py` generates an interactive HTML audit report (`docs/data-quality-report.html`).
 - **Automated Unit Tests (+5 Bonus):** `pytest -v` verifies HTML-to-Markdown cleaning, hash stability, and stateless `added / updated / skipped` sync logic (also executed inside Docker on every CI run).
+
+![Live Assistant UI on Render](docs/ui-screenshot.png)
