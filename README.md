@@ -58,6 +58,7 @@ Runs once, logs `added`, `updated`, `skipped`, `files_embedded`, and `chunks_emb
 
 - **Schedule:** Daily (`0 2 * * *` UTC) via Docker container on **GitHub Actions** ([daily-sync.yml](.github/workflows/daily-sync.yml)).
 - **Job Logs / Last Run Artifact:** https://github.com/ManhNguyenQuoc-moc/docpulse-assistant/actions/workflows/daily-sync.yml
+- **Live Assistant UI (Extra Credit):** https://docpulse-assistant.onrender.com/
 
 ## 5. Assistant Sanity Check
 
