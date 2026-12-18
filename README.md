@@ -43,6 +43,10 @@ Runs once, logs `added`, `updated`, `skipped`, `files_embedded`, and `chunks_emb
 
 ![Daily Job Log](docs/daily-job-log.png)
 
+Delta upload proof (`added=1 | skipped=50 | files_embedded=1 | chunks_embedded=7`):
+
+![Delta Upload Log](docs/delta-upload-log.jpg)
+
 ## 5. Assistant Sanity Check
 
 Sample query: *"How do I add a YouTube video?"*
