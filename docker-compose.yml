@@ -1,0 +1,29 @@
+services:
+  ui:
+    build: .
+    image: kb-delta-sync:latest
+    container_name: kb-assistant-ui
+    env_file:
+      - .env
+    ports:
+      - "8501:8501"
+    command:
+      [
+        "-m",
+        "streamlit",
+        "run",
+        "app.py",
+        "--server.port=8501",
+        "--server.address=0.0.0.0",
+        "--server.headless=true",
+      ]
+    restart: unless-stopped
+
+  sync-job:
+    build: .
+    image: kb-delta-sync:latest
+    container_name: kb-delta-sync-job
+    env_file:
+      - .env
+    command: ["main.py"]
+    profiles: ["job"]
