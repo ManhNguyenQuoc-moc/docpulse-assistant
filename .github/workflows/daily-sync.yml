@@ -1,0 +1,44 @@
+name: Daily KB Delta Sync
+
+on:
+  schedule:
+    # Runs once per day at 02:00 UTC
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  daily-sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t docpulse-sync .
+
+      - name: Run unit tests inside Docker
+        run: |
+          docker run --rm --entrypoint pytest \
+            -v "${{ github.workspace }}/tests:/app/tests:ro" \
+            -v "${{ github.workspace }}/pytest.ini:/app/pytest.ini:ro" \
+            docpulse-sync -v
+
+      - name: Run daily delta sync job (Docker)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FILE_SEARCH_STORE_NAME: ${{ secrets.FILE_SEARCH_STORE_NAME }}
+        run: |
+          set -o pipefail
+          docker run --rm \
+            -e GEMINI_API_KEY="$GEMINI_API_KEY" \
+            -e FILE_SEARCH_STORE_NAME="$FILE_SEARCH_STORE_NAME" \
+            docpulse-sync main.py 2>&1 | tee sync-log.txt
+
+      - name: Upload last run log artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-sync-log
+          path: sync-log.txt
+          retention-days: 14

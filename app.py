@@ -1,7 +1,10 @@
-"""Streamlit Web UI for OptiBot Mini-Clone: Chat + Data Quality Visualization."""
+"""Streamlit Web UI for OptiBot Mini-Clone: Chat + Data Quality + Daily Sync Logs."""
 
 from __future__ import annotations
 
+import io
+import logging
+from datetime import datetime, timezone
 from pathlib import Path
 
 import streamlit as st
@@ -18,9 +21,13 @@ SAMPLE_QUESTIONS = [
     "How do I use the Designer app?",
 ]
 
+GITHUB_ACTIONS_URL = (
+    "https://github.com/ManhNguyenQuoc-moc/docpulse-assistant/actions/workflows/daily-sync.yml"
+)
+
 st.set_page_config(
     page_title="OptiBot Mini-Clone",
-    page_icon="O",
+    page_icon="🤖",
     layout="wide",
 )
 
@@ -64,6 +71,52 @@ def load_cloud_documents(store_name: str) -> list[dict]:
     ]
 
 
+def run_delta_sync_with_logs() -> dict:
+    """Run full scrape + delta sync and capture structured stats and text logs."""
+    log_buffer = io.StringIO()
+    handler = logging.StreamHandler(log_buffer)
+    handler.setFormatter(logging.Formatter("%(asctime)s | %(levelname)s | %(name)s | %(message)s"))
+    root_logger = logging.getLogger()
+    prev_level = root_logger.level
+    root_logger.setLevel(logging.INFO)
+    root_logger.addHandler(handler)
+
+    started_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    try:
+        cfg = Settings.from_env(require_api_key=True)
+        scraper = ZendeskScraper(
+            base_url=cfg.zendesk_base_url,
+            locale=cfg.zendesk_locale,
+        )
+        articles = scraper.scrape_to_markdown(
+            output_dir=cfg.output_dir,
+            max_articles=cfg.max_articles,
+        )
+        syncer = GeminiVectorStoreSync(
+            api_key=cfg.api_key,
+            store_display_name=cfg.store_display_name,
+            store_name=cfg.store_name,
+            chunk_max_tokens=cfg.chunk_max_tokens,
+            chunk_overlap_tokens=cfg.chunk_overlap_tokens,
+        )
+        stats = syncer.sync(articles)
+        return {
+            "timestamp": started_at,
+            "status": "SUCCESS" if stats.failed == 0 else "PARTIAL",
+            "store": stats.store_name,
+            "added": stats.added,
+            "updated": stats.updated,
+            "skipped": stats.skipped,
+            "failed": stats.failed,
+            "files_embedded": stats.files_embedded,
+            "chunks_embedded": stats.chunks_embedded,
+            "logs": log_buffer.getvalue(),
+        }
+    finally:
+        root_logger.removeHandler(handler)
+        root_logger.setLevel(prev_level)
+
+
 settings = Settings.from_env(require_api_key=False)
 
 st.title("OptiBot Mini-Clone")
@@ -92,7 +145,9 @@ with st.sidebar:
         st.session_state["messages"] = []
         st.rerun()
 
-tab_chat, tab_viz = st.tabs(["Chat (OptiBot)", "Data Quality & Visualization"])
+tab_chat, tab_viz, tab_sync = st.tabs(
+    ["Chat (OptiBot)", "Data Quality & Visualization", "Daily Sync & Logs"]
+)
 
 # ---------------------------------------------------------------------------
 # Tab 1: OptiBot Chat
@@ -151,7 +206,7 @@ with tab_viz:
     if not records:
         st.warning(
             f"No `.md` files found in `{settings.output_dir}`. "
-            "Click **Re-scrape Articles** above or run `python main.py --scrape-only`."
+            "Click **Re-scrape Articles** above or run **Delta Sync** in Tab 3."
         )
     else:
         total = len(records)
@@ -263,3 +318,66 @@ with tab_viz:
                 st.dataframe(cloud_docs, use_container_width=True, hide_index=True)
             except Exception as exc:
                 st.error(f"Could not fetch store documents: {exc}")
+
+# ---------------------------------------------------------------------------
+# Tab 3: Daily Sync & Logs
+# ---------------------------------------------------------------------------
+with tab_sync:
+    st.subheader("Daily Delta Sync & Job Logs")
+    st.info(
+        f"Automated daily schedule runs at **02:00 UTC** via GitHub Actions Docker job. "
+        f"[View Public Daily Cron Logs on GitHub Actions]({GITHUB_ACTIONS_URL})"
+    )
+
+    if "sync_history" not in st.session_state:
+        st.session_state["sync_history"] = []
+
+    if st.button("Run Delta Sync Now", type="primary"):
+        with st.spinner("Running scrape + stateless delta sync against Gemini File Search Store..."):
+            try:
+                result = run_delta_sync_with_logs()
+                st.session_state["sync_history"].insert(0, result)
+                load_article_metrics.clear()
+                load_cloud_documents.clear()
+                st.success(
+                    f"Sync finished ({result['timestamp']}): "
+                    f"added={result['added']} | updated={result['updated']} | "
+                    f"skipped={result['skipped']} | failed={result['failed']}"
+                )
+            except Exception as exc:
+                st.error(f"Sync failed: {exc}")
+
+    history = st.session_state["sync_history"]
+    if history:
+        latest = history[0]
+        m1, m2, m3, m4, m5, m6 = st.columns(6)
+        m1.metric("Added", latest["added"])
+        m2.metric("Updated", latest["updated"])
+        m3.metric("Skipped", latest["skipped"])
+        m4.metric("Failed", latest["failed"])
+        m5.metric("Files Embedded", latest["files_embedded"])
+        m6.metric("Chunks Embedded", latest["chunks_embedded"])
+
+        st.markdown("**Session Run History**")
+        st.dataframe(
+            [
+                {
+                    "Timestamp": h["timestamp"],
+                    "Status": h["status"],
+                    "Added": h["added"],
+                    "Updated": h["updated"],
+                    "Skipped": h["skipped"],
+                    "Failed": h["failed"],
+                    "Files": h["files_embedded"],
+                    "Chunks": h["chunks_embedded"],
+                }
+                for h in history
+            ],
+            use_container_width=True,
+            hide_index=True,
+        )
+
+        with st.expander(f"Raw Log Output ({latest['timestamp']})", expanded=True):
+            st.code(latest["logs"], language="text")
+    else:
+        st.caption("Click **Run Delta Sync Now** to trigger an on-demand sync and inspect live logs here.")

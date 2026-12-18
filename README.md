@@ -56,8 +56,8 @@ Runs once, logs `added`, `updated`, `skipped`, `files_embedded`, and `chunks_emb
 
 ## 4. Daily Job Deployment & Logs
 
-- **Schedule:** Daily (`0 2 * * *` UTC) via Docker container on cloud hosting.
-- **Job Logs / Last Run Artifact:** `[Add your public Render / Railway / Fly.io / Cloud Run / GitHub Actions log URL here]`
+- **Schedule:** Daily (`0 2 * * *` UTC) via Docker container on **GitHub Actions** ([daily-sync.yml](.github/workflows/daily-sync.yml)).
+- **Job Logs / Last Run Artifact:** https://github.com/ManhNguyenQuoc-moc/docpulse-assistant/actions/workflows/daily-sync.yml
 
 ## 5. Assistant Sanity Check
 
